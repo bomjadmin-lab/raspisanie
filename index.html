@@ -11,7 +11,7 @@
 <section class="card hero"><div class="label" id="status">Загрузка…</div><div class="subject" id="current">—</div><div class="timer" id="timer">--:--</div><div class="subline" id="detail">Текущее занятие</div></section>
 <div class="days" id="days"></div>
 <section class="card"><div class="section-title" id="listTitle">Уроки на сегодня</div><div id="lessons"></div></section>
-<div class="foot">Расписание на 14–18 декабря · Время указано местное</div>
+<div class="foot">Расписание на неделю · Время указано местное</div>
 </main>
 <script>
 const week=[
@@ -22,8 +22,8 @@ const week=[
  {name:'Пятница',short:'ПТ',date:18,lessons:[['Музыка','08:00','08:40'],['Русский язык','08:50','09:30'],['Литература','09:50','10:30'],['История','10:50','11:30'],['Алгебра','11:50','12:30'],['ВиС','12:40','13:20'],['История','13:30','14:10']]}
 ];
 let selected=0;const $=id=>document.getElementById(id);const mins=s=>{let [h,m]=s.split(':').map(Number);return h*60+m};
-function renderDays(){ $('days').innerHTML=week.map((d,i)=>`<button class="day ${i===selected?'active':''}" data-i="${i}">${d.short}<small>${d.date} дек.</small></button>`).join('');document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;renderDays();renderList();update()}) }
-function renderList(){const d=week[selected];$('listTitle').textContent=d.name+' · '+d.date+' декабря';$('lessons').innerHTML=d.lessons.map((l,i)=>`<div class="lesson" id="lesson${i}"><div class="time">${l[1]}–${l[2]}</div><div><div class="name">${l[0]}</div></div></div>`).join('')}
+function renderDays(){ $('days').innerHTML=week.map((d,i)=>`<button class="day ${i===selected?'active':''}" data-i="${i}">${d.short}</button>`).join('');document.querySelectorAll('.day').forEach(b=>b.onclick=()=>{selected=+b.dataset.i;renderDays();renderList();update()}) }
+function renderList(){const d=week[selected];$('listTitle').textContent=d.name;$('lessons').innerHTML=d.lessons.map((l,i)=>`<div class="lesson" id="lesson${i}"><div class="time">${l[1]}–${l[2]}</div><div><div class="name">${l[0]}</div></div></div>`).join('')}
 function update(){const now=new Date();$('today').textContent=now.toLocaleDateString('ru-RU',{day:'numeric',month:'long'});let todayIndex=(now.getDay()+6)%7;let activeDay=todayIndex<5?todayIndex:0;let useSelected=selected;let d=week[useSelected],t=now.getHours()*60+now.getMinutes(),found=-1,next=-1;
 if(todayIndex===useSelected){found=d.lessons.findIndex(l=>t>=mins(l[1])&&t<mins(l[2]));next=d.lessons.findIndex(l=>mins(l[1])>t)}
  document.querySelectorAll('.lesson').forEach((el,i)=>el.classList.toggle('current',i===found));
