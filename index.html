@@ -11,11 +11,19 @@
 <section class="card hero"><div class="label" id="status">Загрузка…</div><div class="subject" id="current">—</div><div class="timer" id="timer">--:--</div><div class="subline" id="detail">Текущее занятие</div></section>
 <div class="days" id="days"></div>
 <section class="card"><div class="section-title" id="listTitle">Уроки на сегодня</div><div id="lessons"></div></section>
+<section class="card changes"><div class="section-title">Изменения в расписании</div><div class="label" style="margin-bottom:10px">Понедельник</div>
+<div class="lesson"><div class="time">08:00–08:40</div><div class="name">Разговоры о важном</div></div>
+<div class="lesson"><div class="time">08:50–09:30</div><div class="name">Ин. яз</div></div>
+<div class="lesson"><div class="time">09:50–10:30</div><div class="name">Ин. яз</div></div>
+<div class="lesson"><div class="time">10:50–11:30</div><div class="name">Информатика</div></div>
+<div class="lesson"><div class="time">11:50–12:30</div><div class="name">История <span class="pill">вместо алгебры</span></div></div>
+<div class="lesson"><div class="time">12:40–13:20</div><div class="name">География</div></div>
+<div class="empty">7-го урока нет.</div></section>
 <div class="foot">Расписание на неделю · Время указано местное</div>
 </main>
 <script>
 const week=[
- {name:'Понедельник',short:'ПН',date:14,lessons:[['Разговоры о важном','08:00','08:40'],['Ин. яз','08:50','09:30'],['Ин. яз','09:50','10:30'],['Информатика','10:50','11:30'],['История','11:50','12:30'],['География','12:40','13:20']]},
+ {name:'Понедельник',short:'ПН',date:14,lessons:[['Разговоры о важном','08:00','08:40'],['Ин. яз','08:50','09:30'],['Ин. яз','09:50','10:30'],['Информатика','10:50','11:30'],['Алгебра','11:50','12:30'],['История','12:40','13:20'],['География','13:30','14:10']]},
  {name:'Вторник',short:'ВТ',date:15,lessons:[['Алгебра','08:00','08:40'],['ИЗО','08:50','09:30'],['Физика','09:50','10:30'],['Русский язык','10:50','11:30'],['География','11:50','12:30'],['Геометрия','12:40','13:20'],['Английский язык','13:30','14:10']]},
  {name:'Среда',short:'СР',date:16,lessons:[['Биология','08:00','08:40'],['Литература','08:50','09:30'],['Физика','09:50','10:30'],['Русский язык','10:50','11:30'],['Технология','11:50','12:30'],['Технология','12:40','13:20']]},
  {name:'Четверг',short:'ЧТ',date:17,lessons:[['Русский язык','08:50','09:30'],['Россия — мои горизонты','09:50','10:30'],['Страноведение','10:50','11:30'],['Страноведение','11:50','12:30'],['Геометрия','12:40','13:20'],['Физкультура','13:30','14:10'],['Физкультура','14:20','15:00']]},
