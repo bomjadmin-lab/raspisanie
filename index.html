@@ -1,0 +1,157 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>Расписание</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:22px;background:#101827;color:white;font-family:-apple-system,Arial,sans-serif}
+main{max-width:500px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:30px}
+button{border:0;border-radius:13px;padding:12px;background:#344563;color:white;font-size:15px}
+.card{background:#1d2b42;padding:22px;border-radius:24px;margin:15px 0}
+.status{color:#77e4b0;font-size:13px}
+#subject{font-size:36px;font-weight:800;margin:18px 0}
+#timer{font-size:21px;font-weight:bold}
+.lesson{background:#293950;padding:15px;border-radius:14px;margin:8px 0;display:flex;justify-content:space-between;gap:8px}
+.current{outline:2px solid #65d9a5;background:#244b42}
+.past{opacity:.35}
+.next{outline:2px solid #80aaff}
+small{color:#aab8ca}
+input,select{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:0;background:#293950;color:white;font-size:16px}
+#editor{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Расписание</h1>
+<button onclick="openEditor()">⚙</button>
+</header>
+<div class="card">
+<div id="weekday"></div>
+<small id="date"></small>
+</div>
+<div class="card">
+<div class="status" id="status">Загрузка...</div>
+<div id="subject">—</div>
+<small id="time"></small>
+<p id="timer"></p>
+<div id="next"></div>
+</div>
+<div class="card">
+<h2>Уроки сегодня</h2>
+<div id="list"></div>
+</div>
+<div class="card" id="editor">
+<h2>Настройки</h2>
+<select id="day">
+<option value="1">Понедельник</option>
+<option value="2">Вторник</option>
+<option value="3">Среда</option>
+<option value="4">Четверг</option>
+<option value="5">Пятница</option>
+<option value="6">Суббота</option>
+<option value="0">Воскресенье</option>
+</select>
+<div id="inputs"></div>
+<button onclick="add()">＋ Добавить урок</button>
+<button onclick="save()">Сохранить</button>
+</div>
+</main>
+<script>
+let data=JSON.parse(localStorage.getItem('lessons')||'{}');
+const names=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const $=id=>document.getElementById(id);
+const mins=t=>{let [h,m]=t.split(':').map(Number);return h*60+m};
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function lessons(day){return (data[day]||[]).slice().sort((a,b)=>mins(a.start)-mins(b.start))}
+function render(){
+let d=new Date(),day=d.getDay(),now=d.getHours()*60+d.getMinutes(),ls=lessons(day);
+$('weekday').textContent=names[day];
+$('date').textContent=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+let current=ls.find(x=>now>=mins(x.start)&&now<mins(x.end));
+let next=ls.find(x=>mins(x.start)>now);
+let status='',subject='',time='',timer='';
+if(current){
+status='● СЕЙЧАС ИДЁТ УРОК';
+subject=current.subject;
+time=current.start+' — '+current.end;
+timer='До конца урока '+(mins(current.end)-now)+' мин.';
+}else if(next){
+status=ls.some(x=>mins(x.end)<=now)?'☕ ПЕРЕМЕНА':'◷ ДО НАЧАЛА ЗАНЯТИЙ';
+subject=status.includes('ПЕРЕМЕНА')?'Перемена':'Скоро урок';
+timer='До следующего урока '+(mins(next.start)-now)+' мин.';
+}else if(ls.length){
+status='✓ ЗАНЯТИЯ ЗАКОНЧИЛИСЬ';
+subject='На сегодня всё';
+timer='Хорошего дня!';
+}else{
+status='РАСПИСАНИЕ НЕ ЗАПОЛНЕНО';
+subject='Добавь уроки';
+timer='Нажми ⚙';
+}
+$('status').textContent=status;
+$('subject').textContent=subject;
+$('time').textContent=time;
+$('timer').textContent=timer;
+$('next').textContent=next?'Далее: '+next.subject+' · '+next.start:'';
+$('list').innerHTML=ls.length?ls.map(x=>{
+let c=now>=mins(x.start)&&now<mins(x.end);
+let p=now>=mins(x.end);
+let n=next===x;
+return `<div class="lesson ${c?'current':p?'past':n?'next':''}">
+<span>${x.start}–${x.end}</span><b>${safe(x.subject)}</b>
+<small>${c?'СЕЙЧАС':n?'ДАЛЕЕ':''}</small></div>`;
+}).join(''):'<small>Уроки пока не добавлены.</small>';
+}
+function openEditor(){
+$('day').value=String(new Date().getDay());
+showInputs();
+$('editor').style.display='block';
+}
+function showInputs(){
+let ls=lessons($('day').value);
+$('inputs').innerHTML=ls.map(x=>row(x.subject,x.start,x.end)).join('');
+}
+function row(s='',a='08:00',b='08:40'){
+return `<div class="entry">
+<input class="sub" placeholder="Предмет" value="${safe(s)}">
+<input class="start" type="time" value="${a}">
+<input class="end" type="time" value="${b}">
+<button type="button" onclick="this.parentElement.remove()">Удалить</button>
+</div>`;
+}
+function add(){$('inputs').insertAdjacentHTML('beforeend',row())}
+function save(){
+let out=[];
+for(let e of document.querySelectorAll('.entry')){
+let subject=e.querySelector('.sub').value.trim();
+let start=e.querySelector('.start').value;
+let end=e.querySelector('.end').value;
+if(!subject||!start||!end||mins(end)<=mins(start)){
+alert('Проверь предмет и время урока');return;
+}
+out.push({subject,start,end});
+}
+out.sort((a,b)=>mins(a.start)-mins(b.start));
+for(let i=1;i<out.length;i++){
+if(mins(out[i].start)<mins(out[i-1].end)){
+alert('Уроки пересекаются');return;
+}
+}
+data[$('day').value]=out;
+localStorage.setItem('lessons',JSON.stringify(data));
+$('editor').style.display='none';
+render();
+}
+$('day').onchange=showInputs;
+render();
+setInterval(render,10000);
+</script>
+</body>
+</html>
